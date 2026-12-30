@@ -324,6 +324,19 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
 
+      - name: dual-system root partition
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('device/drivers/ShengUfs/RootLayout.h')
+          s = p.read_text()
+          old = 'static const char wanted[] = "userdata";'
+          if old not in s:
+              raise SystemExit('RootLayout wanted string not found in ' + str(p))
+          p.write_text(s.replace(old, 'static const char wanted[] = "unixnu";'))
+          print('patched dual-system root partition name in', p)
+          PY
+
       - name: package
         working-directory: device
         env:
